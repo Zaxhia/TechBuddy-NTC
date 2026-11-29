@@ -4,81 +4,81 @@ Institution: National Teachers College (NTC)
 
 Course: NTC_PC15 – Python Programming 2 w/ Lab
 
-Architecture: Full-Stack Web Portal (Django) + Desktop Administrative Dashboard (Tkinter)
+Architecture: Full-Stack Web Portal (Django) + Administrative Desktop Client (Tkinter)
 
-System Description
+Project Overview & Rationale
 
-TechBuddy NTC is an inclusive, campus-wide peer-to-peer IT and hardware support system designed for all National Teachers College (NTC) students across every program and year level. Rather than requiring formal technician titles, the platform empowers everyday students to help classmates troubleshoot common laptop and PC problems—such as Windows Blue Screen of Death (BSOD) crashes, laptop overheating, slow performance, and Wi-Fi or driver issues—while keeping an organized archive of resolved cases.
+In a modern university environment, personal laptops and desktop computers are essential tools for coursework, research, and laboratory exercises. However, everyday hardware and operating system issues—such as Windows Blue Screen of Death (BSOD) crashes, thermal overheating, sluggish storage performance, and network or driver failures—frequently disrupt students' academic productivity. Commercial repair shops are often expensive and pose privacy risks for personal school files, while students who need simple troubleshooting guidance may not even know what is wrong with their device.
 
-The system integrates two synchronized Python applications backed by a single SQLite database:
+TechBuddy NTC addresses this gap by establishing an inclusive, campus-wide peer-to-peer IT and hardware support system designed for all National Teachers College (NTC) students across every degree program and year level. Rather than restricting assistance to formal technician titles, the platform encourages everyday students to collaborate, diagnose common computer problems, and help classmates safely on campus while maintaining a clean, verifiable record of resolved cases.
 
-Student Web Portal (Django): A responsive web dashboard where students register accounts, post hardware/OS help requests with their preferred campus meetup schedule and social media/email contact handle, coordinate directly with peer volunteers, submit post-session completion summaries, and view a dedicated History archive of solved and referred tickets.
+System Architecture
 
-Administrative Desktop Dashboard (Tkinter): A standalone desktop client built with Python tkinter and ttk.Treeview that connects to the Django backend via a token-secured REST API (/api/tickets/). Faculty or lab administrators can monitor live campus requests, inspect student resolution notes, verify completed peer assists, flag tickets for review, and export CSV audit reports.
+The platform integrates two synchronized Python applications connected to a centralized SQLite database:
 
-Core Features
+Student Web Portal (Django Framework):
 
-Open-to-All Student Support Board: Accessible to any NTC student, including an "Unknown / Not Sure What's Wrong (Needs Diagnosis)" category for beginners who only know their device symptoms.
+A responsive, browser-based support board built using Django's Model-View-Template (MVT) architecture. Students register personal accounts, submit hardware or OS assistance requests—complete with an "Unknown / Not Sure What's Wrong" diagnostic category, preferred campus meetup schedule, and direct contact link (Messenger / NTC Email)—coordinate schedules with peer volunteers, submit written post-session summaries, and browse a dedicated History archive of solved and referred tickets.
 
-Direct Peer Coordination & Voluntary Claiming: Displays each requester's preferred campus meetup slot and direct contact link (Messenger / NTC Email) so volunteers can message and confirm schedules before claiming a ticket.
+Administrative Desktop Dashboard (Python Tkinter):
 
-TANGLAW Data Safety Pledge: Requires students to confirm they have backed up important academic files before letting anyone inspect their device.
+A standalone desktop client built with tkinter and ttk.Treeview that communicates with the Django server over a token-authenticated REST API (/api/tickets/). Faculty or laboratory administrators can monitor live campus requests, inspect student resolution notes, verify completed peer assists, flag tickets for review, and export CSV audit reports.
 
-Pro Service Center Escalation: Allows student volunteers to safely refer risky or complex hardware faults to an authorized service center, automatically moving the ticket to the History archive.
+Key Features & Academic Safeguards
 
-Clean Active Board vs. History Archive: Separates active requests from Verified & Solved and Referred to Pro Center tickets so the main help board stays clutter-free.
+Open-to-All Peer Collaboration: Designed for every NTC student regardless of course, empowering classmates to voluntarily step in and assist after confirming availability via direct social media or email contact.
 
-3-Step Verification Guardrail: Prevents administrators from marking a ticket as Verified & Solved until the device owner submits written proof of what was fixed.
+TANGLAW Data Safety Pledge: Embeds digital stewardship directly into the workflow by requiring device owners to affirm they have backed up important academic files prior to any peer inspection.
 
-Step-by-Step Setup & Running Instructions
+Pro Service Center Escalation: Enables student volunteers to safely refer complex or high-risk hardware faults to an authorized service center, automatically archiving the ticket in History.
 
-Follow these steps on your Windows, macOS, or Linux laptop to run the complete system:
+Active Board vs. History Archive: Separates ongoing support requests from Verified & Solved and Referred to Pro Center cases so the active help board remains focused and clutter-free.
 
-1. Clone the Repository
+3-Step Verification Guardrail: Enforces accountability by blocking administrators from marking a ticket as Verified & Solved until the device owner submits written proof describing what was fixed.
 
-Open your terminal (Command Prompt, PowerShell, or VS Code Terminal) and run:
+Installation & Setup Guide
+
+Follow the steps below to clone, configure, and run TechBuddy NTC on your Windows, macOS, or Linux machine.
+
+Step 1: Clone the Repository
+
+Open your terminal (Command Prompt, PowerShell, or VS Code Terminal) and clone this repository:
 
 git clone https://github.com/Zaxhia/TechBuddy-NTC.git
 cd TechBuddy-NTC
 
 
-2. Install Django
+Step 2: Install Django
 
-Make sure Python 3 is installed, then install Django:
+Ensure Python 3 is installed on your system, then install the Django web framework:
 
 pip install django
 
 
-3. Initialize Your Local Database
+Step 3: Initialize the Local Database
 
-Create and apply the database migrations on your machine:
+Generate and apply the database schema migrations on your local machine:
 
 python manage.py makemigrations exchange
 python manage.py migrate
 
 
-(Note: Because each user sets up their own local db.sqlite3 database, you will register your own student accounts and create fresh test tickets when you run the app.)
+(Note: Each installation starts with a fresh local db.sqlite3 database. Once running, register your own student account(s) to create and test live support tickets.)
 
-4. Start the Django Web Portal (Terminal 1)
+Step 4: Launch the Student Web Portal (Terminal 1)
 
-Run the local development server:
+Start the Django development server:
 
 python manage.py runserver
 
 
-Keep Terminal 1 running.
+Keep Terminal 1 running, open your web browser, and navigate to http://127.0.0.1:8000/. Register a student account and sign in to post or volunteer for hardware support requests.
 
-Open your web browser and go to: http://127.0.0.1:8000/
+Step 5: Launch the Tkinter Admin Dashboard (Terminal 2)
 
-Click Register to create a student account, then sign in to post or volunteer for hardware support tickets.
-
-5. Launch the Tkinter Admin Dashboard (Terminal 2)
-
-Open a second terminal inside the TechBuddy-NTC folder (while Terminal 1 is still running) and execute:
+Open a second terminal inside the TechBuddy-NTC folder (while Terminal 1 remains active) and run:
 
 python admin_dashboard.py
 
 
-The TechBuddy NTC Admin Center desktop window will open and sync automatically with your Django server.
-
-You can filter tickets, inspect student completion proof, click Verify & Approve Assist, or click Export CSV Audit Report.
+The TechBuddy NTC Admin Center desktop window will launch and automatically synchronize with your local Django server, allowing you to inspect tickets, verify completed assists, and export CSV audit reports.
