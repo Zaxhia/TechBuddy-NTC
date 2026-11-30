@@ -1,0 +1,269 @@
+{% extends "exchange/base.html" %}
+{% block content %}
+<style>
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+    .kpi-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+        border-top: 4px solid var(--navy);
+    }
+    .kpi-num { font-size: 1.65rem; font-weight: 800; color: var(--navy); }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .main-grid {
+        display: grid;
+        grid-template-columns: 370px 1fr;
+        gap: 22px;
+        align-items: start;
+    }
+    @media (max-width: 900px) {
+        .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        .main-grid { grid-template-columns: 1fr; }
+    }
+    .filter-bar {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+    }
+    .filter-pill {
+        padding: 7px 14px;
+        border-radius: 20px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        text-decoration: none;
+        background: #e2e8f0;
+        color: #334155;
+    }
+    .filter-pill.active { background: var(--navy); color: #fff; }
+    .ticket-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px;
+        margin-bottom: 14px;
+    }
+    .ticket-card.history-card {
+        background: #fcfcfd;
+        border-left: 4px solid var(--purple);
+    }
+    .ticket-card.history-card.pro-card {
+        border-left-color: #ea580c;
+    }
+    .badge {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+    .b-open { background: var(--green-bg); color: var(--green); }
+    .b-progress { background: var(--blue-bg); color: var(--blue); }
+    .b-pending { background: var(--gold-bg); color: #854d0e; }
+    .b-verified { background: var(--purple-bg); color: var(--purple); }
+    .b-pro { background: #ffedd5; color: #9a3412; }
+    .b-flagged { background: var(--red-bg); color: var(--red); }
+    .meta-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 0.85rem;
+        margin: 10px 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+    .pledge-box {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        font-size: 0.84rem;
+        background: #f8fafc;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+        margin-bottom: 10px;
+        cursor: pointer;
+    }
+    .pledge-box input { width: auto; margin-top: 3px; }
+    .about-list {
+        margin: 8px 0 0 0;
+        padding-left: 18px;
+        font-size: 0.85rem;
+        color: #334155;
+    }
+    .about-list li { margin-bottom: 6px; }
+    .history-banner {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1e3a8a;
+        padding: 12px 16px;
+        border-radius: 10px;
+        font-size: 0.88rem;
+        margin-bottom: 14px;
+    }
+</style>
+
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-num">{{ open_total }}</div>
+        <div class="kpi-label">Open Campus Requests</div>
+    </div>
+    <div class="kpi-card" style="border-top-color: var(--blue);">
+        <div class="kpi-num">{{ active_mine }}</div>
+        <div class="kpi-label">Your Active Tickets</div>
+    </div>
+    <div class="kpi-card" style="border-top-color: var(--green);">
+        <div class="kpi-num">{{ solved_total }}</div>
+        <div class="kpi-label">Solved Peer Assists</div>
+    </div>
+    <div class="kpi-card" style="border-top-color: #ea580c;">
+        <div class="kpi-num">{{ referred_total }}</div>
+        <div class="kpi-label">Referred to Pro Center</div>
+    </div>
+</div>
+
+<div class="main-grid">
+    <div>
+        <div class="card" style="border-left: 4px solid var(--gold);">
+            <h3 style="margin-top:0; color:var(--navy);">About TechBuddy NTC</h3>
+            <p style="font-size:0.86rem; color:#334155; margin-bottom:8px;">
+                A student-to-student hardware and OS support board open to <strong>all NTC courses</strong>. No technician titles—just students helping classmates troubleshoot everyday laptop and PC issues.
+            </p>
+            <ul class="about-list">
+                <li><strong>Post Any Issue:</strong> Even if you aren't sure what's wrong, post your device and symptoms.</li>
+                <li><strong>Voluntary Help:</strong> Message the student first to confirm your schedule before claiming.</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0; color:var(--navy);">Request Device Assistance</h3>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="form_action" value="create_ticket">
+
+                <label>Device Model & OS</label>
+                <input type="text" name="device_model" placeholder="e.g., Asus VivoBook 15 (Windows 11)" required>
+
+                <label>Issue Category</label>
+                <select name="category">
+                    {% for code, label in category_choices %}
+                        <option value="{{ code }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+
+                <label>Short Issue Summary</label>
+                <input type="text" name="title" placeholder="e.g., Laptop keeps freezing or won't connect to Wi-Fi" required>
+
+                <label>Symptoms & Details</label>
+                <textarea name="description" rows="2" placeholder="Describe what happens, any error messages, or when it started..."></textarea>
+
+                <label>Preferred Meetup Date, Time & Campus Spot</label>
+                <input type="text" name="appointment_slot" placeholder="e.g., Dec 2, 1:30 PM - NTC Library 1F" required>
+
+                <label>Social Media Link or NTC Email (For Direct Contact)</label>
+                <input type="text" name="contact_handle" placeholder="e.g., m.me/juan.ntc or juan@ntc.edu.ph" required>
+
+                <label class="pledge-box">
+                    <input type="checkbox" name="backup_pledge" required>
+                    <span><strong>TANGLAW Safety Pledge:</strong> I backed up my important school files before letting anyone inspect my device.</span>
+                </label>
+
+                <button type="submit" class="btn btn-primary" style="width:100%; margin-top:4px;">Post Hardware Help Request</button>
+            </form>
+        </div>
+    </div>
+
+    <div>
+        <div class="filter-bar">
+            <a href="?filter=active" class="filter-pill {% if active_filter == 'active' %}active{% endif %}">Active Help Board</a>
+            <a href="?filter=open" class="filter-pill {% if active_filter == 'open' %}active{% endif %}">Open Only ({{ open_total }})</a>
+            <a href="?filter=mine" class="filter-pill {% if active_filter == 'mine' %}active{% endif %}">My Active Tickets ({{ active_mine }})</a>
+            <a href="?filter=history" class="filter-pill {% if active_filter == 'history' %}active{% endif %}">History: Solved & Referred ({{ history_total }})</a>
+        </div>
+
+        {% if active_filter == 'history' %}
+            <div class="history-banner">
+                <strong>Completed & Referred Archive:</strong> Tickets listed here have already been resolved by peer volunteers or referred to an authorized service center, keeping the main board focused on open requests.
+            </div>
+        {% endif %}
+
+        {% for t in tickets %}
+            <div class="ticket-card {% if t.status == 'VERIFIED' or t.status == 'ESCALATED_TO_PRO' %}history-card {% if t.status == 'ESCALATED_TO_PRO' %}pro-card{% endif %}{% endif %}">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <span class="badge {% if t.status == 'OPEN' %}b-open{% elif t.status == 'IN_PROGRESS' %}b-progress{% elif t.status == 'PENDING_VERIFICATION' %}b-pending{% elif t.status == 'VERIFIED' %}b-verified{% elif t.status == 'ESCALATED_TO_PRO' %}b-pro{% else %}b-flagged{% endif %}">
+                        {{ t.get_status_display }}
+                    </span>
+                    <span style="font-size:0.8rem; color:var(--muted);">Ticket #{{ t.id }} • {{ t.get_category_display }}</span>
+                </div>
+
+                <h3 style="margin:10px 0 4px 0; color:var(--navy);">{{ t.device_model }} — {{ t.title }}</h3>
+                <p style="margin:0; font-size:0.9rem; color:#334155;">{{ t.description }}</p>
+
+                <div class="meta-box">
+                    <div><strong>Posted by:</strong> {{ t.requester.username }}</div>
+                    <div><strong>Peer Volunteer:</strong> {% if t.volunteer %}{{ t.volunteer.username }}{% else %}<em>Waiting for a classmate</em>{% endif %}</div>
+                    <div><strong>Meetup Slot:</strong> {{ t.appointment_slot }}</div>
+                    <div><strong>Direct Contact:</strong> <span style="color:var(--blue); font-weight:600;">{{ t.contact_handle }}</span></div>
+                </div>
+
+                {% if t.status == "OPEN" and t.requester != user %}
+                    <form method="post" action="{% url 'claim_ticket' t.id %}" style="margin-top:8px;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-green">Volunteer to Help (After Confirming Schedule)</button>
+                    </form>
+                {% endif %}
+
+                {% if t.status == "IN_PROGRESS" and t.requester == user %}
+                    <form method="post" action="{% url 'submit_proof' t.id %}" style="margin-top:10px; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #cbd5e1;">
+                        {% csrf_token %}
+                        <label>Session Done? Submit What Was Fixed (Required to Move to History):</label>
+                        <input type="text" name="completion_proof" placeholder="e.g., Cleaned laptop fan & updated driver; overheating fixed" required>
+                        <button type="submit" class="btn btn-primary">Confirm Repair Done & Submit Proof</button>
+                    </form>
+                {% endif %}
+
+                {% if t.status == "IN_PROGRESS" and t.volunteer == user %}
+                    <details style="margin-top:10px;">
+                        <summary style="cursor:pointer; font-size:0.84rem; color:#c2410c; font-weight:600;">
+                            Too difficult or risky for student repair? Refer to Pro Service Center
+                        </summary>
+                        <form method="post" action="{% url 'escalate_ticket' t.id %}" style="margin-top:8px;">
+                            {% csrf_token %}
+                            <input type="text" name="escalation_note" placeholder="e.g., Suspected motherboard hardware fault; advised authorized service center" required>
+                            <button type="submit" class="btn btn-warn">Refer to Pro & Move to History</button>
+                        </form>
+                    </details>
+                {% endif %}
+
+                {% if t.completion_proof %}
+                    <div style="margin-top:8px; font-size:0.85rem; color:var(--green); background:var(--green-bg); padding:8px 12px; border-radius:6px;">
+                        <strong>Solution Summary:</strong> "{{ t.completion_proof }}"
+                    </div>
+                {% endif %}
+
+                {% if t.escalation_note %}
+                    <div style="margin-top:8px; font-size:0.85rem; color:#9a3412; background:#ffedd5; padding:8px 12px; border-radius:6px;">
+                        <strong>Pro Service Center Referral Note:</strong> {{ t.escalation_note }}
+                    </div>
+                {% endif %}
+            </div>
+        {% empty %}
+            <div class="card" style="text-align:center; color:var(--muted); padding:36px;">
+                {% if active_filter == 'history' %}
+                    No solved or referred tickets in the history archive yet.
+                {% else %}
+                    No active hardware requests right now. Need help with your laptop or PC? Post a request on the left!
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

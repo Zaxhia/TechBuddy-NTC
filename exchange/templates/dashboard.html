@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem;">
+    <div>
+        <div class="card" style="background: #0f294a; color: white;">
+            <h3 style="margin-top:0; color:#e5a93c;">Verified Tech Assists</h3>
+            <p style="font-size: 2rem; font-weight: bold; margin: 0.4rem 0;">{{ verified_assists }}</p>
+            <p style="font-size: 0.83rem; opacity: 0.9;">Completed Hardware & OS Repairs</p>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">My Technician Specialty</h3>
+            <p style="font-size:0.83rem; color:#475569;">Used for <strong>Skill-Based Ticket Matching</strong>:</p>
+            <form method="post">
+                {% csrf_token %}
+                {{ skill_form.primary_skill }}
+                <button type="submit" name="update_skill" class="btn btn-gold" style="width:100%;">Save My Tech Skill</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">Request Laptop / PC Help</h3>
+            <form method="post">
+                {% csrf_token %}
+                <label>Hardware / OS Issue</label>
+                {{ form.issue_title }}
+                <label>Technician Skill Required</label>
+                {{ form.skill_needed }}
+                <label>Preferred Campus Appointment</label>
+                {{ form.appointment_slot }}
+                <label>Laptop Model & Symptoms</label>
+                {{ form.device_symptoms }}
+                <label style="display:flex; gap:0.5rem; font-size:0.82rem; margin-bottom:1rem;">
+                    {{ form.safety_pledge }}
+                    <span>I confirm the <strong>TANGLAW Data Safety Pledge</strong>: I have backed up my important school files before troubleshooting.</span>
+                </label>
+                {% if form.errors %}
+                    <div style="color:#b91c1c; font-size:0.85rem; margin-bottom:0.8rem;">{{ form.errors }}</div>
+                {% endif %}
+                <button type="submit" name="create_ticket" class="btn" style="width:100%;">Submit Support Ticket</button>
+            </form>
+        </div>
+    </div>
+
+    <div>
+        <div class="card">
+            <h2 style="margin-top:0;">Live Campus IT & Hardware Help Desk</h2>
+            {% for t in tickets %}
+                <div style="border: {% if t.skill_needed == user_skill and t.status == 'OPEN' and t.requester != user %}2px solid #f59e0b{% else %}1px solid #e2e8f0{% endif %}; border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;">
+                        <div>
+                            <span style="font-size:0.8rem; font-weight:700; color:#64748b;">{{ t.get_skill_needed_display }}</span>
+                            {% if t.skill_needed == user_skill and t.status == 'OPEN' and t.requester != user %}
+                                <span class="match-tag">★ SKILL MATCH FOR YOU</span>
+                            {% endif %}
+                        </div>
+                        <span class="badge badge-{{ t.status }}">{{ t.get_status_display }}</span>
+                    </div>
+
+                    <h4 style="margin: 0.45rem 0 0.25rem 0;">{{ t.issue_title }}</h4>
+                    <p style="font-size: 0.82rem; color: #0f294a; font-weight: 600; margin: 0 0 0.4rem 0;">
+                        📅 Appointment: {{ t.appointment_slot }}
+                    </p>
+                    <p style="font-size: 0.91rem; color: #475569; margin: 0.3rem 0;">{{ t.device_symptoms }}</p>
+
+                    {% if t.fix_summary %}
+                        <div class="proof-box">
+                            <strong>Device Owner Repair Sign-Off ({{ t.requester.username }}):</strong> "{{ t.fix_summary }}"
+                        </div>
+                    {% endif %}
+
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.8rem; font-size:0.85rem;">
+                        <span>Owner: <strong>{{ t.requester.username }}</strong>
+                        {% if t.volunteer_tech %} | Technician: <strong>{{ t.volunteer_tech.username }}</strong>{% endif %}</span>
+
+                        {% if t.status == 'OPEN' and t.requester != user %}
+                            <a href="{% url 'claim_ticket' t.id %}" class="btn btn-gold" style="padding:0.4rem 0.9rem;">Accept Repair Appointment</a>
+                        {% endif %}
+                    </div>
+
+                    {% if t.status == 'IN_PROGRESS' and t.requester == user %}
+                        <form action="{% url 'complete_ticket' t.id %}" method="post" style="margin-top:0.9rem; padding-top:0.8rem; border-top:1px dashed #cbd5e1;">
+                            {% csrf_token %}
+                            <label style="font-size:0.82rem; font-weight:600; display:block; margin-bottom:0.3rem;">
+                                Is your laptop fixed? Summarize what {{ t.volunteer_tech.username }} repaired to verify their service:
+                            </label>
+                            <div style="display:flex; gap:0.5rem;">
+                                <input type="text" name="fix_summary" required placeholder="e.g., Fixed BSOD driver conflict and cleaned dusty cooling fan..." style="flex:1; padding:0.45rem; border:1px solid #cbd5e1; border-radius:6px;">
+                                <button type="submit" class="btn btn-green" style="padding:0.45rem 0.9rem;">Confirm Device Fixed</button>
+                            </div>
+                        </form>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p>No hardware or OS support tickets yet. Need help with a slow or overheating laptop? Post one on the left!</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

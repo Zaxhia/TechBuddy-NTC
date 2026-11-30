@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card" style="max-width: 450px; margin: 3rem auto;">
+    <h2>Register TechBuddy Account</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-gold" style="width:100%;">Register</button>
+    </form>
+</div>
+{% endblock %}

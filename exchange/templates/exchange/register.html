@@ -1,0 +1,15 @@
+{% extends "exchange/base.html" %}
+{% block content %}
+<div class="card" style="max-width:440px; margin:40px auto;">
+    <h2 style="margin-top:0; color:var(--navy);">Create Student Account</h2>
+    <p style="font-size:0.88rem; color:var(--muted);">Open to all NTC students across all courses. You will be asked to sign in after registering.</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-gold" style="width:100%;">Create Account</button>
+    </form>
+    <p style="font-size:0.85rem; text-align:center; margin-top:14px;">
+        Already have an account? <a href="{% url 'login' %}">Sign in</a>
+    </p>
+</div>
+{% endblock %}

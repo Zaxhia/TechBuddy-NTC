@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechBuddy NTC | Campus Peer Hardware & OS Support</title>
+    <style>
+        :root {
+            --navy: #0f294a;
+            --navy-light: #1a3c6b;
+            --gold: #eab308;
+            --gold-bg: #fef9c3;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --green: #15803d;
+            --green-bg: #dcfce7;
+            --blue: #1d4ed8;
+            --blue-bg: #dbeafe;
+            --purple: #6d28d9;
+            --purple-bg: #ede9fe;
+            --red: #b91c1c;
+            --red-bg: #fee2e2;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+        .navbar {
+            background: var(--navy);
+            color: #fff;
+            padding: 14px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: 0 2px 8px rgba(15, 41, 74, 0.18);
+        }
+        .brand-wrap { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #fff;
+            text-decoration: none;
+        }
+        .brand-badge {
+            background: var(--gold);
+            color: var(--navy);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+        .nav-links { display: flex; gap: 8px; }
+        .nav-link {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 6px;
+            transition: background 0.15s, color 0.15s;
+        }
+        .nav-link:hover, .nav-link.active {
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+        }
+        .nav-right { display: flex; align-items: center; gap: 14px; font-size: 0.9rem; }
+        .container { max-width: 1180px; margin: 24px auto; padding: 0 20px; }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+            margin-bottom: 18px;
+        }
+        .btn {
+            display: inline-block;
+            border: none;
+            border-radius: 8px;
+            padding: 9px 16px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: opacity 0.15s;
+        }
+        .btn:hover { opacity: 0.92; }
+        .btn-primary { background: var(--navy); color: #fff; }
+        .btn-gold { background: var(--gold); color: var(--navy); }
+        .btn-green { background: var(--green); color: #fff; }
+        .btn-outline { background: transparent; border: 1px solid #94a3b8; color: #fff; padding: 6px 12px; }
+        .btn-warn { background: #fff7ed; color: #c2410c; border: 1px solid #fdba74; }
+        input[type="text"], input[type="password"], select, textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-top: 4px;
+            margin-bottom: 12px;
+            font-family: inherit;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--navy);
+            box-shadow: 0 0 0 3px rgba(15, 41, 74, 0.1);
+        }
+        label { font-size: 0.85rem; font-weight: 600; color: #334155; }
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            background: var(--blue-bg);
+            color: var(--blue);
+            border: 1px solid #93c5fd;
+        }
+        .alert-error { background: var(--red-bg); color: var(--red); border-color: #fca5a5; }
+        .alert-success { background: var(--green-bg); color: var(--green); border-color: #86efac; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="brand-wrap">
+            <a href="{% url 'dashboard' %}" class="brand">
+                <span>TechBuddy</span>
+                <span class="brand-badge">NTC CAMPUS HELP</span>
+            </a>
+            {% if user.is_authenticated %}
+                <div class="nav-links">
+                    <a href="{% url 'dashboard' %}?filter=active" class="nav-link {% if active_filter != 'history' %}active{% endif %}">
+                        Active Help Board
+                    </a>
+                    <a href="{% url 'dashboard' %}?filter=history" class="nav-link {% if active_filter == 'history' %}active{% endif %}">
+                        History: Solved & Referred ({{ history_total }})
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+        <div class="nav-right">
+            {% if user.is_authenticated %}
+                <span>Signed in as <strong>{{ user.username }}</strong></span>
+                <form method="post" action="{% url 'logout' %}" style="margin:0;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline">Logout</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}" class="btn btn-outline">Login</a>
+                <a href="{% url 'register' %}" class="btn btn-gold">Register</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+        {% if messages %}
+            {% for msg in messages %}
+                <div class="alert {% if msg.tags == 'error' %}alert-error{% elif msg.tags == 'success' %}alert-success{% endif %}">
+                    {{ msg }}
+                </div>
+            {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>
